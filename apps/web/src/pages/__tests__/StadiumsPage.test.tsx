@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { message } from 'antd';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /* ---------- hoisted mocks ---------- */
 const mockStadiumApi = vi.hoisted(() => ({
@@ -80,8 +81,9 @@ vi.mock('react-router-dom', () => ({
   useLocation: () => ({ state: null }),
   useNavigate: () => vi.fn(),
 }));
+const mockTranslate = (key: string) => key;
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({ t: mockTranslate }),
 }));
 vi.mock('../../components', () => ({
   AppMenuIcon: ({ menuKey }: { menuKey: string }) => (
@@ -100,6 +102,12 @@ describe('StadiumsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockAuth.useAuth.mockReturnValue({ user: { role: 'ADMIN' } });
+  });
+
+  afterEach(async () => {
+    message.destroy();
+    cleanup();
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
 
   it('renders title', async () => {
@@ -209,6 +217,7 @@ describe('StadiumsPage', () => {
           fifaStars: 2,
         }),
       );
+      expect(mockStadiumApi.apiGetStadiums).toHaveBeenCalledTimes(2);
     });
   });
 });
